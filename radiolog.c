@@ -18,36 +18,18 @@ static void cat(const char *s)
     mc_strlcat(s_buf, s, sizeof(s_buf));
 }
 
-static void cat_num(int32_t v)
-{
-    char n[12];
-    cat(mc_itoa(v, n));
-}
-
-/* "869,618 MHz · SF8 · 17 empfangen · zuletzt -70 dBm" */
+/* "869,618 MHz · SF8 · 17 empfangen, 3 gesendet · zuletzt -70 dBm" */
 static void show_radio(const mc_radio_t *r)
 {
-    s_buf[0] = '\0';
     if (!r->ready) {
-        cat("Funk aus: Das LoRa-Modul antwortet nicht.");
+        s_buf[0] = '\0';
+        cat(mc_tr("off"));
     } else {
-        cat_num((int32_t)(r->freq_khz / 1000));
-        cat(",");
-        char f[12];
-        mc_itoa((int32_t)(r->freq_khz % 1000 + 1000), f); /* "1618": keeps the leading zeros */
-        cat(f + 1);
-        cat(" MHz · SF");
-        cat_num(r->sf);
-        cat(" · ");
-        cat_num((int32_t)r->rx);
-        cat(" empfangen, ");
-        cat_num((int32_t)r->tx);
-        cat(" gesendet");
-        if (r->rx) {
-            cat(" · zuletzt ");
-            cat_num(r->last_rssi);
-            cat(" dBm");
-        }
+        char mhz[12], khz[12], sf[12], rx[12], tx[12], rssi[12];
+        mc_itoa((int32_t)(r->freq_khz % 1000 + 1000), khz); /* "1618": keeps the leading zeros */
+        mc_text_fmt(s_buf, sizeof(s_buf), mc_tr(r->rx ? "radio.rssi" : "radio"),
+                    mc_itoa((int32_t)(r->freq_khz / 1000), mhz), khz + 1, mc_itoa(r->sf, sf),
+                    mc_itoa((int32_t)r->rx, rx), mc_itoa((int32_t)r->tx, tx), mc_itoa(r->last_rssi, rssi));
     }
     mc_ui_set_text(s_radio, s_buf);
 }
@@ -60,23 +42,23 @@ static void format_message(const mc_mesh_message_t *m)
     if (m->channel == MC_MESH_DIRECT) {
         cat(m->peer);
     } else if (m->channel == 0) {
-        cat("Öffentlich");
+        cat(mc_tr("public"));
     } else {
         mc_mesh_channel_t ch;
-        cat(mc_mesh_channel(m->channel, &ch) == MC_OK ? ch.name : "entfernt");
+        cat(mc_mesh_channel(m->channel, &ch) == MC_OK ? ch.name : mc_tr("removed"));
     }
     cat("] ");
     if (m->state == MC_MESH_IN) {
         cat(m->channel == MC_MESH_DIRECT ? "" : m->peer);
         cat(m->channel == MC_MESH_DIRECT ? "" : ": ");
     } else {
-        cat("Ich: ");
+        cat(mc_tr("me"));
     }
     cat(m->text);
     if (m->channel == MC_MESH_DIRECT && m->state == MC_MESH_DELIVERED) {
-        cat(" · zugestellt");
+        cat(mc_tr("delivered"));
     } else if (m->state == MC_MESH_FAILED) {
-        cat(" · nicht zugestellt");
+        cat(mc_tr("failed"));
     }
 }
 
@@ -89,18 +71,16 @@ static void refresh(bool force)
     }
     mc_mesh_info_t info;
     if (mc_mesh_info(&info) != MC_OK) {
-        mc_ui_set_text(s_node, "Kein Zugriff auf das Mesh.");
+        mc_ui_set_text(s_node, mc_tr("nomesh"));
         return;
     }
     if (force || info.contacts != s_contacts) {
         s_contacts = info.contacts;
         s_buf[0] = '\0';
-        cat("Knoten: ");
-        cat(info.name);
-        cat(" · ");
-        cat_num((int32_t)info.contacts);
-        cat(info.contacts == 1 ? " Kontakt" : " Kontakte");
-        mc_ui_set_text(s_node, info.ready ? s_buf : "Mesh läuft nicht.");
+        char num[12];
+        mc_text_fmt(s_buf, sizeof(s_buf), mc_tr(info.contacts == 1 ? "node.one" : "node.many"), info.name,
+                    mc_itoa((int32_t)info.contacts, num));
+        mc_ui_set_text(s_node, info.ready ? s_buf : mc_tr("nomeshrun"));
     }
     if (!force && info.newest == s_newest) {
         return;
@@ -111,21 +91,21 @@ static void refresh(bool force)
             format_message(&s_msg);
             mc_ui_set_text(s_lines[i], s_buf);
         } else {
-            mc_ui_set_text(s_lines[i], i == 0 ? "Noch keine Nachrichten." : "");
+            mc_ui_set_text(s_lines[i], i == 0 ? mc_tr("nomsg") : "");
         }
     }
 }
 
 MC_APP_MAIN
 {
-    mc_err_t err = mc_ui_add(MC_UI_ROOT, MC_UI_HEADING, "Funkbuch", 0);
+    mc_err_t err = mc_ui_add(MC_UI_ROOT, MC_UI_HEADING, mc_tr("title"), 0);
     if (err != MC_OK) {
         return err == MC_ERR_NOT_SUPPORTED ? MC_OK : err;
     }
     mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, "", &s_radio);
     mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, "", &s_node);
-    mc_ui_add(MC_UI_ROOT, MC_UI_BUTTON, "Bekannt machen", &s_advert);
-    mc_ui_add(MC_UI_ROOT, MC_UI_HEADING, "Letzte Nachrichten", 0);
+    mc_ui_add(MC_UI_ROOT, MC_UI_BUTTON, mc_tr("advert"), &s_advert);
+    mc_ui_add(MC_UI_ROOT, MC_UI_HEADING, mc_tr("latest"), 0);
     for (int i = 0; i < LINES; i++) {
         mc_ui_add(MC_UI_ROOT, MC_UI_TEXT, "", &s_lines[i]);
     }
@@ -142,7 +122,7 @@ MC_APP_MAIN
             return MC_OK;
         }
         if (ev.kind == MC_UI_EV_CLICK && ev.id == s_advert) {
-            mc_ui_set_text(s_advert, mc_mesh_advert() == MC_OK ? "Bekannt gemacht" : "Senden ging nicht");
+            mc_ui_set_text(s_advert, mc_mesh_advert() == MC_OK ? mc_tr("advert.ok") : mc_tr("advert.fail"));
         } else if (ev.kind == MC_UI_EV_FOREGROUND) {
             refresh(true);
         }
