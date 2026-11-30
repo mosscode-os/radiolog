@@ -13,7 +13,7 @@ Zeigt: Mesh- und Funk-Importe (`mc_mesh_*`, `mc_radio_get`, Rechte `LORA_RX`/`LO
 
 ## Bauen
 
-Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo, genügt:
+Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo oder eine Ebene höher (Arbeitsordner mit `apps/<app>`), genügt:
 
 ```sh
 ./build.sh            # -> build/org.mosscode.radiolog-1.0.0.spore
