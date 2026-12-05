@@ -1,30 +1,46 @@
-# Funkbuch
+# Funkbuch (Radio log)
 
-Zeigt den Funk (Frequenz, empfangene Pakete, Signal) und die letzten Nachrichten aller Chats und Kanäle des MeshCore-Knotens auf einer Seite. Fragt alle 2 s ab und zeichnet nur bei Änderungen neu, denn jede Änderung kostet einen E-Paper-Refresh.
+**English** · [Deutsch](README.de.md)
+
+> [!WARNING]
+> **Never tested on real hardware.** Mosscode has so far only run in the desktop simulator and in host tests. The drivers for the M5Stack PaperMono (e-paper, touch, LoRa, NFC, power) have not run on a real device yet; hardware bring-up starts in mid-December 2026. Flashing may fail or leave the device in a state that needs recovery. Use at your own risk.
+
+Shows the radio (frequency, received packets, signal) and the latest messages of all chats and channels of the MeshCore node on one page. Polls every 2 s and redraws only on changes, because every change costs an e-paper refresh.
+
+*Screenshots from the simulator, German UI.*
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/34-funkbuch-im-store.png" width="200" alt="In the store"><br>In the store</td>
+<td align="center"><img src="docs/images/35-funkbuch-rechte.png" width="200" alt="Permissions"><br>Permissions</td>
+<td align="center"><img src="docs/images/36-startbildschirm-mit-funkbuch.png" width="200" alt="Home screen"><br>Home screen</td>
+<td align="center"><img src="docs/images/37-funkbuch.png" width="200" alt="Radio log"><br>Radio log</td>
+</tr>
+</table>
 
 | | |
 | --- | --- |
 | ID | `org.mosscode.radiolog` |
-| Version | 1.1.0 (aus `app.json`; Tags `vX.Y.Z`) |
-| Gate-ABI | ab 0.14 |
-| Rechte | `LORA_RX`, `LORA_TX` |
+| Version | 1.1.0 (from `app.json`; tags `vX.Y.Z`) |
+| Gate ABI | 0.14 and later |
+| Permissions | `LORA_RX`, `LORA_TX` |
 
-Zeigt: Mesh- und Funk-Importe (`mc_mesh_*`, `mc_radio_get`, Rechte `LORA_RX`/`LORA_TX`, Gate-ABI 0.8).
+Demonstrates: mesh and radio imports (`mc_mesh_*`, `mc_radio_get`, permissions `LORA_RX`/`LORA_TX`, gate ABI 0.8).
 
-Sprachen: Deutsch und Englisch (Texte in `assets/strings.txt`, Name und Beschreibung in `app.json` unter `i18n`); die App folgt der Systemsprache.
+Languages: German and English (texts in `assets/strings.txt`, name and description in `app.json` under `i18n`); the app follows the system language.
 
-## Bauen
+## Building
 
-Braucht das [Mosscode-SDK](https://github.com/mosscode-os/sdk) (clang mit dem Ziel `wasm32`, `wasm-ld`) und das Werkzeug `spore` aus dem OS-Repo. Liegen `sdk/` und `mosscode/` neben diesem Repo oder eine Ebene höher (Arbeitsordner mit `apps/<app>`), genügt:
+Needs the [Mosscode SDK](https://github.com/mosscode-os/sdk) (clang with the `wasm32` target, `wasm-ld`) and the `spore` tool from the OS repo. If `sdk/` and `mosscode/` sit next to this repo or one level up (a working folder with `apps/<app>`), this is enough:
 
 ```sh
 ./build.sh            # -> build/org.mosscode.radiolog-1.1.0.spore
 ```
 
-Sonst das SDK mit `MOSSCODE_SDK=/pfad/zum/sdk` angeben. In den Store kommt die App über den Katalog [mosscode-os/spores](https://github.com/mosscode-os/spores) (`apps/org.mosscode.radiolog/spore.json`), der sie aus einem festen Commit dieses Repos baut und signiert.
+Otherwise give the SDK with `MOSSCODE_SDK=/path/to/sdk`. The app reaches the store through the catalog [mosscode-os/spores](https://github.com/mosscode-os/spores) (`apps/org.mosscode.radiolog/spore.json`), which builds and signs it from a fixed commit of this repo.
 
-Zum Ausprobieren im Simulator: App entpackt nach `sd/apps/org.mosscode.radiolog/` legen (`app.json`, `app.wasm`) und in den Einstellungen den Entwicklermodus einschalten, siehe SDK-README.
+To try it in the simulator: place the unpacked app in `sd/apps/org.mosscode.radiolog/` (`app.json`, `app.wasm`) and enable developer mode in the settings, see the SDK README.
 
-## Lizenz
+## License
 
-MIT, siehe [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE).
